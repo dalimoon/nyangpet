@@ -1,0 +1,16 @@
+#!/bin/bash
+# Claude Code 훅 → 냥펫으로 이벤트 전달
+# 냥펫이 꺼져 있으면 아무것도 출력하지 않고 끝나서 Claude Code는 평소처럼 동작해요.
+EVENT="$1"
+BODY="$(cat)"
+URL="http://127.0.0.1:47231/hook/$EVENT"
+
+if [ "$EVENT" = "PermissionRequest" ]; then
+  # 냥펫 말풍선에서 허용/거절을 누를 때까지 기다렸다가 결정을 Claude Code에 돌려줘요.
+  printf '%s' "$BODY" | curl -s --max-time 110 -H 'Expect:' -H 'Content-Type: application/json' \
+    --data-binary @- "$URL" 2>/dev/null
+else
+  printf '%s' "$BODY" | curl -s --max-time 1 -H 'Expect:' -H 'Content-Type: application/json' \
+    --data-binary @- "$URL" >/dev/null 2>&1
+fi
+exit 0

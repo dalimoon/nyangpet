@@ -21,6 +21,8 @@ lipo -create "$BUILD/arm64" "$BUILD/x86_64" -output "$APP/Contents/MacOS/NyangPe
 
 cp Info.plist "$APP/Contents/Info.plist"
 cp assets/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+cp hook/nyangpet-hook "$APP/Contents/Resources/nyangpet-hook"
+chmod +x "$APP/Contents/Resources/nyangpet-hook"
 codesign --force -s - "$APP"
 rm -rf "$BUILD"
 
