@@ -1,8 +1,9 @@
 name: release
 
+# GitHub에서 릴리스를 발행하면 맥 서버에서 앱을 빌드해 NyangPet.zip을 첨부해요.
 on:
-  push:
-    tags: ["v*"]
+  release:
+    types: [published]
 
 permissions:
   contents: write
@@ -14,10 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build universal app
         run: bash build.sh --release
-      - name: Publish release
+      - name: Attach to release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release create "$GITHUB_REF_NAME" dist/NyangPet.zip \
-            --title "냥펫 $GITHUB_REF_NAME" \
-            --notes "NyangPet.zip을 받아 압축을 풀고 응용 프로그램 폴더로 옮겨 주세요. 처음 열 때 보안 경고가 뜨면 README의 '처음 열 때' 안내를 따라 주세요."
+        run: gh release upload "${{ github.event.release.tag_name }}" dist/NyangPet.zip --clobber
